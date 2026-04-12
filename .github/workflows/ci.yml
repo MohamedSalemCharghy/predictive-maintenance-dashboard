@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: ci
+      APP_REQUIRE_LOGIN: "false"
+      APP_SEED_DEMO_DATA: "true"
+      APP_ADMIN_PASSWORD: ChangeMe123!
+      APP_LOG_LEVEL: INFO
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run migrations
+        run: python ops.py migrate
+
+      - name: Static validation
+        run: python -m py_compile app.py production_utils.py ops.py
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Validate backup tooling
+        run: python ops.py backup --output-dir backups-ci
+
+      - name: Run healthcheck
+        run: python ops.py healthcheck
+
+      - name: Build container image
+        run: docker build -t industrial-app-ci .
+
+      - name: Smoke test startup
+        run: |
+          python -m streamlit run app.py --server.headless true --server.port 8501 > streamlit.log 2>&1 &
+          APP_PID=$!
+          sleep 12
+          curl --fail http://127.0.0.1:8501/_stcore/health
+          kill $APP_PID
