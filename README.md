@@ -56,18 +56,7 @@ flowchart LR
     E --> G["Training History"]
 ```
 
-## Why This Is A Strong Portfolio Project
-
-- Shows applied analytics in a realistic industrial context
-- Balances engineering practicality with ML instead of overselling "AI"
-- Demonstrates model lifecycle thinking through history, scoring, and data-source traceability
-- Fits well for maintenance analytics, industrial data, reliability, and operations software roles
-
-## Portfolio Screenshots
-
 ![Predictive maintenance dashboard](assets/condition-trends.png)
-
-Additional capture ideas are listed in [assets/README.md](assets/README.md).
 
 ## Run Locally
 
